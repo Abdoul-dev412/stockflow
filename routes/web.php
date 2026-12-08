@@ -101,4 +101,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 });
 
+// Application hors ligne : l'enveloppe est publique et ne contient aucune donnée personnelle.
+Route::view('app', 'offline.app')->name('offline.app');
+
+Route::get('app/connect', fn () => redirect()->route('offline.app'))
+    ->middleware(['auth', 'verified'])
+    ->name('offline.connect');
+
 require __DIR__.'/auth.php';

@@ -61,19 +61,27 @@ class DeviceController extends Controller
         return redirect()->route('devices.index')->with('device_token', $this->issued($device, $token));
     }
 
-    public function renew(Request $request, Device $device, DeviceManager $devices): RedirectResponse
+    public function renew(Request $request, Device $device, DeviceManager $devices): RedirectResponse|JsonResponse
     {
         Gate::authorize('renew', $device);
 
         try {
             $token = $devices->renewToken($device, $request->user());
         } catch (DeviceException $e) {
-            return back()->withErrors(['form' => $e->getMessage()]);
+            return $request->expectsJson()
+                ? response()->json(['message' => $e->getMessage()], 422)
+                : back()->withErrors(['form' => $e->getMessage()]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'token' => $token,
+                'expires_at' => $device->token_expires_at->toIso8601String(),
+            ]);
         }
 
         return redirect()->route('devices.index')->with('device_token', $this->issued($device, $token));
     }
-
     public function revoke(Request $request, Device $device, DeviceManager $devices): RedirectResponse
     {
         Gate::authorize('revoke', $device);

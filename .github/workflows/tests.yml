@@ -49,9 +49,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Installer et compiler les ressources front
+      - name: Installer, tester (JavaScript) et compiler les ressources front
         run: |
           npm ci
+          npm run test:js
           npm run build
 
       - name: Tests (unitaires, fonctionnels et concurrence)
