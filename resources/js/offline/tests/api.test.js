@@ -86,3 +86,24 @@ test('une erreur sans corps JSON reçoit un code générique', async () => {
 
     await assert.rejects(() => api.fetchChanges(null), (error) => error.code === 'http_502');
 });
+
+test('sendOperations envoie le lot en JSON avec le jeton', async () => {
+    let received;
+    const api = createApi({
+        getToken: async () => 'sf_abc',
+        fetchImpl: async (path, options) => {
+            received = { path, options };
+
+            return json(200, { results: [], blocked: null });
+        },
+    });
+
+    await api.sendOperations([{ uuid: 'u', seq: 1 }]);
+
+    assert.equal(received.path, '/sync/operations');
+    assert.equal(received.options.method, 'POST');
+    assert.equal(received.options.headers.Authorization, 'Bearer sf_abc');
+    assert.equal(received.options.headers['Content-Type'], 'application/json');
+    assert.equal(received.options.headers.Accept, 'application/json');
+    assert.deepEqual(JSON.parse(received.options.body), { operations: [{ uuid: 'u', seq: 1 }] });
+});

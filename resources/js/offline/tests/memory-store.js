@@ -1,4 +1,4 @@
-/** Stockage en mémoire qui applique un plan de planChanges() comme le fait le stockage IndexedDB. */
+/** Stockage en mémoire qui reproduit le comportement du stockage IndexedDB, pour tester la logique sans navigateur. */
 export function createMemoryStore() {
     const tables = {
         products: new Map(),
@@ -6,8 +6,11 @@ export function createMemoryStore() {
         suppliers: new Map(),
         lots: new Map(),
         serverOperations: new Map(),
+        outbox: new Map(),
     };
     const meta = new Map();
+
+    const sortBySeq = (rows) => rows.sort((a, b) => a.seq - b.seq);
 
     return {
         tables,
@@ -23,7 +26,7 @@ export function createMemoryStore() {
 
         async apply(plan) {
             if (plan.clearFirst) {
-                Object.values(tables).forEach((table) => table.clear());
+                ['products', 'categories', 'suppliers', 'lots', 'serverOperations'].forEach((name) => tables[name].clear());
             }
 
             plan.deletes.products.forEach((id) => tables.products.delete(id));
@@ -42,6 +45,12 @@ export function createMemoryStore() {
             plan.upserts.lots.forEach((row) => tables.lots.set(row.id, row));
             plan.operations.forEach((row) => tables.serverOperations.set(row.uuid, row));
 
+            for (const { uuid, ...changes } of plan.operationPatches ?? []) {
+                if (tables.outbox.has(uuid)) {
+                    tables.outbox.set(uuid, { ...tables.outbox.get(uuid), ...changes });
+                }
+            }
+
             if (plan.settings) {
                 meta.set('settings', plan.settings);
             }
@@ -54,6 +63,56 @@ export function createMemoryStore() {
         async openServerOperations() {
             return [...tables.serverOperations.values()]
                 .filter((operation) => ['conflict', 'pending_validation'].includes(operation.status));
+        },
+
+        // ---------------------------------------------------------------- File d'opérations
+
+        async addOperation(operation) {
+            const seq = meta.get('nextSeq') ?? 1;
+            meta.set('nextSeq', seq + 1);
+
+            const row = { ...operation, seq };
+            tables.outbox.set(row.uuid, row);
+
+            return row;
+        },
+
+        async pendingOperations() {
+            return sortBySeq([...tables.outbox.values()].filter((row) => row.status === 'pending'));
+        },
+
+        async allOperations() {
+            return sortBySeq([...tables.outbox.values()]).reverse();
+        },
+
+        async markAttempts(uuids) {
+            for (const uuid of uuids) {
+                const row = tables.outbox.get(uuid);
+
+                if (row) {
+                    tables.outbox.set(uuid, { ...row, attempts: (row.attempts ?? 0) + 1 });
+                }
+            }
+        },
+
+        async updateOperations(patches) {
+            for (const { uuid, ...changes } of patches) {
+                if (tables.outbox.has(uuid)) {
+                    tables.outbox.set(uuid, { ...tables.outbox.get(uuid), ...changes });
+                }
+            }
+        },
+
+        async deleteOperation(uuid) {
+            tables.outbox.delete(uuid);
+        },
+
+        async pruneOperations(thresholdIso) {
+            for (const [uuid, row] of tables.outbox) {
+                if (['applied', 'rejected'].includes(row.status) && row.resolved_at && row.resolved_at < thresholdIso) {
+                    tables.outbox.delete(uuid);
+                }
+            }
         },
     };
 }

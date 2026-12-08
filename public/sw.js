@@ -3,7 +3,7 @@
 // Il n'intercepte jamais /sync/, ni les requêtes non GET, et ne conserve aucune page authentifiée.
 // À modifier : incrémenter VERSION pour que les navigateurs renouvellent le cache.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `stockflow-shell-${VERSION}`;
 const SHELL = '/app';
 const STATIC_PATTERN = /^\/(build\/|icons\/|manifest\.json$)/;

@@ -1,0 +1,61 @@
+[
+  {
+    "uuid": "11111111-1111-4111-8111-111111111111",
+    "seq": 1,
+    "type": "entry",
+    "product_id": 1,
+    "quantity": 5,
+    "reason_code": "reception",
+    "comment": "Livraison du matin",
+    "occurred_at": "2026-11-05T08:00:00.000Z"
+  },
+  {
+    "uuid": "11111111-1111-4111-8111-111111111112",
+    "seq": 2,
+    "type": "exit",
+    "product_id": 1,
+    "quantity": 2,
+    "reason_code": "sale",
+    "occurred_at": "2026-11-05T08:00:00.000Z"
+  },
+  {
+    "uuid": "11111111-1111-4111-8111-111111111113",
+    "seq": 3,
+    "type": "adjustment",
+    "product_id": 1,
+    "counted_quantity": 7,
+    "comment": "Comptage du soir",
+    "occurred_at": "2026-11-05T08:00:00.000Z"
+  },
+  {
+    "uuid": "11111111-1111-4111-8111-111111111114",
+    "seq": 4,
+    "type": "entry",
+    "product_id": 2,
+    "quantity": 12,
+    "reason_code": "reception",
+    "lot_number": "NDV-2611",
+    "expires_at": "2099-12-31",
+    "occurred_at": "2026-11-05T08:00:00.000Z"
+  },
+  {
+    "uuid": "11111111-1111-4111-8111-111111111115",
+    "seq": 5,
+    "type": "exit",
+    "product_id": 2,
+    "quantity": 3,
+    "reason_code": "sale",
+    "lot_id": 10,
+    "occurred_at": "2026-11-05T08:00:00.000Z"
+  },
+  {
+    "uuid": "11111111-1111-4111-8111-111111111116",
+    "seq": 6,
+    "type": "adjustment",
+    "product_id": 2,
+    "counted_quantity": 4,
+    "comment": "Lot compté",
+    "lot_id": 10,
+    "occurred_at": "2026-11-05T08:00:00.000Z"
+  }
+]

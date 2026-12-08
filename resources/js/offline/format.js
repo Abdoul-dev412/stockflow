@@ -20,3 +20,13 @@ export function relativeTime(isoString, now = Date.now()) {
 
     return `il y a ${Math.floor(hours / 24)} j`;
 }
+
+/** « 05/11/2026 08:00 », en heure locale (ou en UTC pour les tests). */
+export function formatDateTime(isoString, { utc = false } = {}) {
+    const date = new Date(isoString);
+    const pick = (local, universal) => (utc ? date[universal]() : date[local]());
+    const pad = (value) => String(value).padStart(2, '0');
+
+    return `${pad(pick('getDate', 'getUTCDate'))}/${pad(pick('getMonth', 'getUTCMonth') + 1)}/${pick('getFullYear', 'getUTCFullYear')} `
+        + `${pad(pick('getHours', 'getUTCHours'))}:${pad(pick('getMinutes', 'getUTCMinutes'))}`;
+}
