@@ -15,7 +15,7 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        // La caméra reste autorisée pour la même origine : le scan de codes-barres arrivera en v0.3.
+        // scan de code-barres par caméra : autoriser l'accès à la caméra pour le domaine de l'application, mais pas pour les autres.
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
 
         if ($request->isSecure()) {

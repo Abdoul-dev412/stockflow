@@ -21,7 +21,10 @@
     },
     "dependencies": {
         "@zxing/browser": "^0.2.1",
-        "@zxing/library": "^0.21.3",
+        "@zxing/library": "^0.23.0",
         "dexie": "^4.4.7"
+    },
+    "allowScripts": {
+        "esbuild@0.25.12": true
     }
 }

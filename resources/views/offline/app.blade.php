@@ -74,10 +74,10 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="text-sm text-gray-600">Appareil : <strong x-text="device.name"></strong></div>
                     <div class="flex gap-2 text-sm">
-                        <button type="button" @click="syncNow()" :disabled="syncing || ! online"
+                        <button type="button" data-testid="sync-button" @click="syncNow()" :disabled="syncing || ! online"
                             class="rounded-md bg-gray-800 px-3 py-1.5 text-white hover:bg-gray-700 disabled:opacity-50"
                             x-text="syncing ? 'Synchronisation…' : 'Synchroniser'"></button>
-                        <button type="button" @click="clearLocal()"
+                        <button type="button" data-testid="clear-local" @click="clearLocal()"
                             class="rounded-md bg-gray-200 px-3 py-1.5 text-gray-800 hover:bg-gray-300">Effacer les données locales</button>
                     </div>
                 </div>
@@ -102,9 +102,13 @@
                 </nav>
 
                 {{-- Catalogue --}}
-                <section x-show="tab === 'catalog'" class="space-y-3">
-                    <input type="search" x-model.debounce.200ms="query" placeholder="Nom, référence ou code-barres"
-                        class="block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                <section x-show="tab === 'catalog'" data-testid="catalog" class="space-y-3">
+                    <div class="flex gap-2">
+                        <input type="search" x-model.debounce.200ms="query" placeholder="Nom, référence ou code-barres"
+                            class="block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                        <button type="button" data-testid="open-scanner" @click="openScanner()"
+                            class="shrink-0 rounded-md bg-gray-800 px-3 py-2 text-sm text-white hover:bg-gray-700">Scanner</button>
+                    </div>
 
                     <ul class="space-y-2">
                         <template x-for="product in results" :key="product.id">
@@ -179,7 +183,7 @@
                 </section>
 
                 {{-- Opérations --}}
-                <section x-show="tab === 'operations'" class="space-y-3">
+                <section x-show="tab === 'operations'" data-testid="operations" class="space-y-3">
                     <p x-show="operations.length === 0" class="rounded-lg bg-white p-4 text-sm text-gray-600 shadow-sm">
                         Aucune opération. Ouvre un produit du catalogue pour enregistrer une entrée, une sortie ou un inventaire,
                         même sans réseau.
@@ -187,7 +191,7 @@
 
                     <ul class="space-y-2">
                         <template x-for="operation in operations" :key="operation.uuid">
-                            <li class="space-y-2 rounded-lg bg-white p-4 shadow-sm">
+                            <li data-testid="operation-row" class="space-y-2 rounded-lg bg-white p-4 shadow-sm">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="rounded-full px-2 py-0.5 text-xs"
                                         :class="{
@@ -222,7 +226,7 @@
                 </section>
 
                 {{-- Alertes calculées localement --}}
-                <section x-show="tab === 'alerts'" class="space-y-4">
+                <section x-show="tab === 'alerts'" data-testid="alerts" class="space-y-4">
                     <p x-show="alertCount === 0" class="rounded-lg bg-white p-4 text-sm text-gray-600 shadow-sm">
                         Aucune alerte : stocks et péremptions sont au vert.
                     </p>
@@ -298,7 +302,8 @@
                                 <div class="grid gap-3 sm:grid-cols-2">
                                     <div>
                                         <label class="text-sm text-gray-700">Numéro de lot</label>
-                                        <input type="text" x-model="form.lotNumber" @input="syncKnownLot()" maxlength="64" list="known-lots"
+                                        <input type="text" data-testid="form-lot-number" x-model="form.lotNumber" @input="syncKnownLot()"
+                                            maxlength="64" list="known-lots"
                                             class="mt-1 block w-full rounded-md border-gray-300 text-sm uppercase shadow-sm">
                                         <datalist id="known-lots">
                                             <template x-for="lot in lotsOf(form.product)" :key="lot.id">
@@ -310,7 +315,7 @@
                                     <div>
                                         <label class="text-sm text-gray-700"
                                             x-text="form.product.is_perishable ? 'Date de péremption' : 'Date de péremption (facultative)'"></label>
-                                        <input type="date" x-model="form.expiresAt" :readonly="knownLot !== null"
+                                        <input type="date" data-testid="form-expires" x-model="form.expiresAt" :readonly="knownLot !== null"
                                             class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
                                     </div>
                                 </div>
@@ -318,13 +323,14 @@
 
                             <div>
                                 <label class="text-sm text-gray-700">Quantité</label>
-                                <input type="number" min="1" step="1" inputmode="numeric" x-model="form.quantity"
+                                <input type="number" data-testid="form-quantity" min="1" step="1" inputmode="numeric" x-model="form.quantity"
                                     class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
                             </div>
 
                             <div>
                                 <label class="text-sm text-gray-700">Motif</label>
-                                <select x-model="form.reasonCode" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                                <select data-testid="form-reason" x-model="form.reasonCode"
+                                    class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
                                     <template x-for="option in reasonOptions(form.type)" :key="option[0]">
                                         <option :value="option[0]" x-text="option[1]"></option>
                                     </template>
@@ -334,7 +340,8 @@
                             <template x-if="form.type === 'exit' && form.product.tracks_lots">
                                 <div>
                                     <label class="text-sm text-gray-700">Lot (facultatif)</label>
-                                    <select x-model="form.lotId" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                                    <select data-testid="form-lot" x-model="form.lotId"
+                                        class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
                                         <option value="">Automatique : le lot qui expire en premier</option>
                                         <template x-for="lot in lotsOf(form.product)" :key="lot.id">
                                             <option :value="lot.id" x-text="lot.lot_number + ' (' + lot.quantity_remaining + ')'"></option>
@@ -351,7 +358,8 @@
                             <template x-if="form.product.tracks_lots">
                                 <div>
                                     <label class="text-sm text-gray-700">Lot compté</label>
-                                    <select x-model="form.lotId" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                                    <select data-testid="form-adjust-lot" x-model="form.lotId"
+                                        class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
                                         <option value="">Choisir un lot…</option>
                                         <template x-for="lot in lotsOf(form.product)" :key="lot.id">
                                             <option :value="lot.id" x-text="lot.lot_number + ' (' + lot.quantity_remaining + ' en stock)'"></option>
@@ -361,7 +369,8 @@
                             </template>
                             <div>
                                 <label class="text-sm text-gray-700">Quantité constatée</label>
-                                <input type="number" min="0" step="1" inputmode="numeric" x-model="form.countedQuantity"
+                                <input type="number" data-testid="form-counted" min="0" step="1" inputmode="numeric"
+                                    x-model="form.countedQuantity"
                                     class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
                             </div>
                             <p class="text-xs text-blue-700">
@@ -373,7 +382,7 @@
                     <div>
                         <label class="text-sm text-gray-700"
                             x-text="form.type === 'adjustment' ? 'Justification (obligatoire)' : 'Commentaire (obligatoire pour le motif « Autre »)'"></label>
-                        <textarea x-model="form.comment" rows="2" maxlength="500"
+                        <textarea data-testid="form-comment" x-model="form.comment" rows="2" maxlength="500"
                             class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm"></textarea>
                     </div>
 
@@ -385,10 +394,40 @@
                     </ul>
 
                     <div class="flex justify-end gap-2 pt-1">
-                        <button type="button" @click="closeForm()"
+                        <button type="button" data-testid="form-cancel" @click="closeForm()"
                             class="rounded-md bg-gray-200 px-4 py-2 text-sm text-gray-800 hover:bg-gray-300">Annuler</button>
-                        <button type="button" @click="submitForm()"
+                        <button type="button" data-testid="form-submit" @click="submitForm()"
                             class="rounded-md bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-700">Enregistrer</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        {{-- Scan d'un code-barres --}}
+        <template x-if="scanner.open">
+            <div data-testid="scan-modal" class="fixed inset-0 z-30 flex items-end justify-center bg-black/60 sm:items-center"
+                @keydown.escape.window="closeScanner()">
+                <div class="w-full max-w-md space-y-3 rounded-t-xl bg-white p-5 shadow-xl sm:rounded-xl">
+                    <h2 class="font-medium text-gray-900">Scanner un code-barres</h2>
+
+                    <video x-ref="scanVideo" data-testid="scan-video" playsinline muted autoplay
+                        class="aspect-video w-full rounded-md bg-black object-cover"></video>
+
+                    <p data-testid="scan-status" x-show="scanner.status" class="text-sm text-gray-600" x-text="scanner.status"></p>
+                    <p data-testid="scan-error" x-show="scanner.error" class="rounded-md bg-red-50 p-3 text-sm text-red-800"
+                        x-text="scanner.error"></p>
+
+                    <div class="flex gap-2">
+                        <input type="text" data-testid="scan-manual" x-model="scanner.manual" @keydown.enter.prevent="submitManualCode()"
+                            placeholder="Ou saisis le code à la main"
+                            class="block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                        <button type="button" data-testid="scan-manual-submit" @click="submitManualCode()"
+                            class="shrink-0 rounded-md bg-gray-800 px-3 py-2 text-sm text-white hover:bg-gray-700">Rechercher</button>
+                    </div>
+
+                    <div class="text-right">
+                        <button type="button" data-testid="scan-close" @click="closeScanner()"
+                            class="rounded-md bg-gray-200 px-4 py-2 text-sm text-gray-800 hover:bg-gray-300">Fermer</button>
                     </div>
                 </div>
             </div>

@@ -1,14 +1,18 @@
 import Alpine from 'alpinejs';
 import { createApi } from './api.js';
-import { computeAlerts, daysUntil, expiryLabel, normalize, searchProducts, stockLevel } from './catalog.js';
+import { computeAlerts, daysUntil, expiryLabel, searchProducts, stockLevel } from './catalog.js';
 import { registerDevice, renewDevice } from './device.js';
 import { createStore } from './dexie-store.js';
 import { withEstimates } from './estimate.js';
 import { formatDateTime, relativeTime } from './format.js';
 import { REASONS, buildOperation, uuidv4, validateOperation } from './outbox.js';
+import { describeScanError, findProductByCode, normalizeCode } from './scan.js';
+import { createScanner } from './scanner.js';
 import { SyncError, syncAll } from './sync.js';
 
 const store = createStore();
+const cameraScanner = createScanner();
+let scanControls = null;
 
 // Catalogue en mémoire, hors de la réactivité d'Alpine : des milliers de lignes ne doivent pas être proxifiées.
 const catalog = {
@@ -44,6 +48,7 @@ Alpine.data('offlineApp', () => ({
     attentionCount: 0,
     expanded: null,
     form: null,
+    scanner: { open: false, status: '', error: null, manual: '' },
     device: null,
     deviceName: '',
     tokenState: 'ok', // ok | expired | revoked
@@ -304,6 +309,74 @@ Alpine.data('offlineApp', () => ({
         this.installPrompt = null;
     },
 
+    // ------------------------------------------------------------------ Scan de codes-barres
+
+    async openScanner() {
+        this.error = null;
+        this.message = null;
+        this.scanner = { open: true, status: 'Démarrage de la caméra…', error: null, manual: '' };
+
+        await this.$nextTick();
+
+        try {
+            scanControls = await cameraScanner.start(this.$refs.scanVideo, (code) => this.handleScanned(code));
+
+            // La fenêtre a pu être fermée pendant le démarrage : on libère aussitôt la caméra.
+            if (!this.scanner.open) {
+                scanControls.stop();
+                scanControls = null;
+
+                return;
+            }
+
+            this.scanner.status = 'Place le code-barres devant la caméra.';
+        } catch (error) {
+            this.scanner.status = '';
+            this.scanner.error = describeScanError(error);
+        }
+    },
+
+    closeScanner() {
+        scanControls?.stop();
+        scanControls = null;
+        this.scanner.open = false;
+    },
+
+    handleScanned(code) {
+        this.closeScanner();
+        this.applyCode(code);
+    },
+
+    submitManualCode() {
+        const code = normalizeCode(this.scanner.manual);
+
+        if (code === '') {
+            return;
+        }
+
+        this.closeScanner();
+        this.applyCode(code);
+    },
+
+    /** Un code lu (ou saisi) lance la recherche et ouvre le produit s'il existe. */
+    applyCode(raw) {
+        const code = normalizeCode(raw);
+        const product = findProductByCode(catalog.view, code);
+
+        this.tab = 'catalog';
+        this.query = code;
+        this.refreshResults();
+
+        if (product) {
+            this.expanded = product.id;
+            this.error = null;
+            this.message = `Produit trouvé : ${product.name}`;
+        } else {
+            this.message = null;
+            this.error = `Aucun produit ne correspond au code ${code}.`;
+        }
+    },
+
     // ------------------------------------------------------------------ Saisie hors ligne
 
     openForm(type, product) {
@@ -416,8 +489,6 @@ Alpine.data('offlineApp', () => ({
 
         return `${operation.quantity} ${operation.unit ?? ''} · ${reason}`.trim();
     },
-
-    productOf: (operation) => catalog.view.find((product) => product.id === operation.product_id) ?? null,
 
     get alertCount() {
         return this.alerts.out.length + this.alerts.low.length + this.alerts.expired.length + this.alerts.expiring.length;
