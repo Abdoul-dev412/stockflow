@@ -4,9 +4,11 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test:js": "node --test \"resources/js/offline/tests/*.test.js\""
+        "test:js": "node --test \"resources/js/offline/tests/*.test.js\"",
+        "test:e2e": "playwright test"
     },
     "devDependencies": {
+        "@playwright/test": "^1.65.2",
         "@tailwindcss/forms": "^0.5.2",
         "alpinejs": "^3.4.2",
         "autoprefixer": "^10.4.2",
@@ -18,6 +20,8 @@
         "vite": "^6.0.11"
     },
     "dependencies": {
+        "@zxing/browser": "^0.2.1",
+        "@zxing/library": "^0.21.3",
         "dexie": "^4.4.7"
     }
 }
