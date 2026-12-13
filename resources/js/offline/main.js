@@ -229,6 +229,11 @@ Alpine.data('offlineApp', () => ({
             case 'invalid_token':
                 this.tokenState = 'expired';
                 break;
+            case 'too_many_requests':
+                if (!quiet) {
+                    this.error = error.message;
+                }
+                break;
             case 'device_revoked':
                 this.tokenState = 'revoked';
                 break;

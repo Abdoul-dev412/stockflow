@@ -107,3 +107,15 @@ test('sendOperations envoie le lot en JSON avec le jeton', async () => {
     assert.equal(received.options.headers.Accept, 'application/json');
     assert.deepEqual(JSON.parse(received.options.body), { operations: [{ uuid: 'u', seq: 1 }] });
 });
+
+test('une limitation de débit (429) est signalée en français', async () => {
+    const api = createApi({
+        getToken: async () => 'sf_abc',
+        fetchImpl: async () => json(429, { message: 'Too Many Attempts.' }),
+    });
+
+    await assert.rejects(
+        () => api.fetchChanges(null),
+        (error) => error.code === 'too_many_requests' && error.status === 429 && /Trop de requêtes/.test(error.message),
+    );
+});

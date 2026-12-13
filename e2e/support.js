@@ -19,6 +19,10 @@ export function artisan(...args) {
 
 export function resetDatabase() {
     artisan('migrate:fresh', '--seed', '--seeder=E2eSeeder', '--force');
+
+    // L'état ne vit pas que dans la base : les compteurs des limiteurs de débit sont dans le cache,
+    // et il survit à migrate:fresh. Sans ce nettoyage, les tests se gênent entre eux.
+    artisan('cache:clear');
 }
 
 /** Exécute du PHP dans l'application de test (jamais de commande construite avec des données non maîtrisées). */

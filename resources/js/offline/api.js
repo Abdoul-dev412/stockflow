@@ -24,6 +24,9 @@ export function createApi({ getToken, fetchImpl = (...args) => fetch(...args) })
         }
 
         if (!response.ok) {
+            if (response.status === 429) {
+                throw new SyncError('too_many_requests', 'Trop de requêtes : nouvel essai automatique dans un instant.', 429);
+            }
             const body = await response.json().catch(() => ({}));
 
             throw new SyncError(

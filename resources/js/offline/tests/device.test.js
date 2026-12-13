@@ -90,3 +90,10 @@ test('renewDevice appelle la route de renouvellement de l\'appareil', async () =
     assert.equal(path, '/devices/7/token');
     assert.equal(data.token, 'sf_renewed');
 });
+
+test('un trop grand nombre de tentatives est signalé en français', async () => {
+    await assert.rejects(
+        () => registerDevice({ name: 'T', cookie: '', fetchImpl: async () => response(429, { message: 'Too Many Attempts.' }) }),
+        (error) => error.code === 'too_many_requests' && error.status === 429 && /Trop de tentatives/.test(error.message),
+    );
+});

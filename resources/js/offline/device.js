@@ -34,6 +34,10 @@ async function post(path, body, { fetchImpl = (...args) => fetch(...args), cooki
         throw new SyncError('login_required', 'Connecte-toi pour continuer.', response.status);
     }
 
+    if (response.status === 429) {
+        throw new SyncError('too_many_requests', 'Trop de tentatives : patiente une minute, puis réessaie.', 429);
+    }
+
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
