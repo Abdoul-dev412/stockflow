@@ -28,11 +28,11 @@ Application web de gestion de stocks et de mouvements de marchandises, pensée p
 
 ## Pile technique
 
-PHP 8.2 · Laravel 12 · Blade · Tailwind CSS · Alpine.js · MySQL 8 / MariaDB 10.4 · Pest · Dexie.js (IndexedDB) · Service Worker · ZXing · Playwright · GitHub Actions
+PHP 8.4 · Laravel 13 · Blade · Tailwind CSS · Alpine.js · MySQL 8 / MariaDB 10.4 · Pest · Dexie.js (IndexedDB) · Service Worker · ZXing · Playwright · GitHub Actions
 
 ## Installation locale (Windows et XAMPP)
 
-Prérequis : PHP 8.2 ou plus, Composer, Node.js 22 ou plus, Git, MySQL ou MariaDB (XAMPP convient).
+Prérequis : PHP 8.4 ou plus, Composer, Node.js 22 ou plus, Git, MySQL ou MariaDB (XAMPP convient).
 
 ```bash
 git clone https://github.com/Abdoul-dev412/stockflow.git
@@ -169,7 +169,7 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 - `APP_ENV=production`, `APP_DEBUG=false`, une `APP_KEY` propre, `SESSION_SECURE_COOKIE=true`, HTTPS obligatoire (indispensable à l'installation de l'application et à la caméra).
 - Ne lance **jamais** le seeder de démonstration en production et utilise un mot de passe fort pour la base.
 - N'exécute pas `npm run dev` en production : le Service Worker ne fonctionne qu'avec les ressources compilées.
-- Préfère PHP 8.3 ou plus récent pour un déploiement : PHP 8.2 ne reçoit plus de correctifs de sécurité après le 31 décembre 2026.
+- Utilise PHP 8.4 ou plus récent : PHP 8.2 ne reçoit plus de correctifs de sécurité après le 31 décembre 2026, et Laravel 13 exige PHP 8.3 au minimum.
 - Sauvegarde régulière : `mysqldump -u <utilisateur> -p stockflow > sauvegarde.sql`.
 
 ## Limites connues
@@ -183,14 +183,13 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 - Le stock affiché hors ligne est une estimation, pas une garantie.
 - La déconnexion de l'application web ne vide pas la file locale ; l'effacement des données locales demande une confirmation quand des opérations n'ont pas été envoyées.
 - Le décodage réel des codes-barres se vérifie à la main ; les tests de bout en bout ne couvrent que Chromium, Safari et iOS ne sont pas testés.
-- PHP 8.2 atteint la fin de son support de sécurité le 31 décembre 2026 : la migration du projet vers PHP 8.3 ou 8.4 est prévue au début de la v1.0.
 
 ## Feuille de route
 
 - **v0.1** (livrée) : cœur de la gestion de stock, rôles, audit, exports.
 - **v0.2** (livrée) : lots et FEFO, couverture en jours, réapprovisionnement, intégrité vérifiable, détection d'anomalies, classification ABC, valorisation.
 - **v0.3** (livrée) : mode hors ligne (PWA), synchronisation idempotente, gestion des conflits, validation des inventaires, scan par caméra, tests de bout en bout.
-- **v1.0** : migration PHP, déploiement en HTTPS, Docker, démonstration et captures, traduction française complète, regroupement du menu de navigation, document de décisions techniques.
+- **v1.0** (en cours) : PHP 8.4 et Laravel 13 (faits) ; à venir : Pint et Dependabot, regroupement du menu de navigation, traduction française complète, Docker, déploiement en HTTPS, démonstration et captures, document de décisions techniques.
 
 
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
