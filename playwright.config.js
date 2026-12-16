@@ -10,8 +10,11 @@ export default defineConfig({
     workers: 1,
     retries: process.env.CI ? 1 : 0,
     timeout: 60_000,
+    // En CI, un blocage ne doit pas consommer tout le délai de la tâche : Playwright s'arrête et écrit son rapport.
+    globalTimeout: process.env.CI ? 10 * 60_000 : 0,
     expect: { timeout: 10_000 },
-    reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
+    // « list » affiche chaque test au fur et à mesure ; sans lui, le journal reste muet jusqu'à la fin.
+    reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : [['list']],
 
     use: {
         baseURL: BASE_URL,
