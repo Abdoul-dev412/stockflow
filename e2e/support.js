@@ -10,19 +10,39 @@ export const ADMIN = 'admin@e2e.test';
 // ---------------------------------------------------------------- Serveur et base de données
 
 export function artisan(...args) {
-    return execFileSync('php', ['artisan', ...args], {
-        env: { ...process.env, ...e2eEnv },
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    // Sur la CI la base répond en une seconde ; sur un poste Windows lent, une remise à zéro peut atteindre plusieurs dizaines de secondes.
+    const limit = process.env.CI ? 45_000 : 150_000;
+
+    try {
+        return execFileSync('php', ['artisan', ...args], {
+            env: { ...process.env, ...e2eEnv },
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: limit,
+        });
+    } catch (error) {
+        const detail = error.code === 'ETIMEDOUT'
+            ? `bloquée plus de ${limit / 1000} secondes`
+            : (error.stderr?.toString().slice(0, 500) || error.message);
+
+        throw new Error(`php artisan ${args.join(' ')} a échoué : ${detail}`);
+    }
 }
 
 export function resetDatabase() {
+    const started = Date.now();
+
     artisan('migrate:fresh', '--seed', '--seeder=E2eSeeder', '--force');
 
     // L'état ne vit pas que dans la base : les compteurs des limiteurs de débit sont dans le cache,
     // et il survit à migrate:fresh. Sans ce nettoyage, les tests se gênent entre eux.
     artisan('cache:clear');
+
+    const seconds = (Date.now() - started) / 1000;
+
+    if (seconds > (process.env.CI ? 10 : 40)) {
+        console.warn(`[e2e] Remise à zéro de la base lente : ${seconds.toFixed(1)} s`);
+    }
 }
 
 /** Exécute du PHP dans l'application de test (jamais de commande construite avec des données non maîtrisées). */
