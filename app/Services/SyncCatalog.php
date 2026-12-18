@@ -2,14 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\MovementStatus;
 use App\Models\Category;
+use App\Models\Device;
 use App\Models\Product;
 use App\Models\StockLot;
 use App\Models\Supplier;
-use Carbon\CarbonInterface;
-use App\Enums\MovementStatus;
-use App\Models\Device;
 use App\Models\SyncOperation;
+use Carbon\CarbonInterface;
 
 class SyncCatalog
 {

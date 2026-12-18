@@ -130,7 +130,7 @@ test('un produit sans suivi par lots refuse les informations de lot et ne crée 
     $product = Product::factory()->create(['quantity' => 10]);
 
     expect(fn () => lotService()->recordEntry($product, 5, $user, lotNumber: 'A'))
-        ->toThrow(StockMovementException::class, "pas suivi par lots");
+        ->toThrow(StockMovementException::class, 'pas suivi par lots');
 
     lotService()->recordEntry($product, 5, $user);
 
@@ -288,7 +288,7 @@ test('un lot peut être choisi manuellement, dans les limites de ses règles', f
 
     // Lot non expiré avec le motif Péremption.
     expect(fn () => lotService()->recordExit($product, 1, $user, MovementReason::Expiry, lotId: $soon->id))
-        ->toThrow(StockMovementException::class, "pas expiré");
+        ->toThrow(StockMovementException::class, 'pas expiré');
 
     $this->travelTo(now()->addDays(5));
 

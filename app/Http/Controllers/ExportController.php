@@ -108,8 +108,8 @@ class ExportController extends Controller
                 $movement->status->label(),
                 $movement->corrects_movement_id,
                 $movement->allocations
-                ->map(fn ($allocation) => $allocation->lot->lot_number.':'.$allocation->quantity)
-                ->implode(' | '),
+                    ->map(fn ($allocation) => $allocation->lot->lot_number.':'.$allocation->quantity)
+                    ->implode(' | '),
             ]);
 
         return CsvExport::download('mouvements', [

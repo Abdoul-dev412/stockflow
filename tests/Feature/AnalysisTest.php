@@ -132,7 +132,7 @@ test("les jours d'inactivité se comptent depuis la dernière vente, sinon depui
     expect($calculator->idleDays($product, now()))->toBe(10);
 });
 
-test("une perte ne remet pas le compteur à zéro, une vente annulée par une correction non plus", function () {
+test('une perte ne remet pas le compteur à zéro, une vente annulée par une correction non plus', function () {
     $calculator = app(DormancyCalculator::class);
     $product = analysisProduct();
 

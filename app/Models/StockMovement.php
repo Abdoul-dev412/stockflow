@@ -5,20 +5,20 @@ namespace App\Models;
 use App\Enums\MovementReason;
 use App\Enums\MovementStatus;
 use App\Enums\MovementType;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use LogicException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use LogicException;
 
 class StockMovement extends Model
 {
     public $timestamps = false;
 
     protected $fillable = [
-        'uuid', 'product_id', 'user_id','device_id', 'type', 'reason_code',
+        'uuid', 'product_id', 'user_id', 'device_id', 'type', 'reason_code',
         'quantity', 'quantity_before', 'quantity_after', 'reason',
         'corrects_movement_id', 'status', 'occurred_at', 'recorded_at',
     ];
@@ -92,6 +92,7 @@ class StockMovement extends Model
             ->when($filters['from'] ?? null, fn ($q, $date) => $q->where('occurred_at', '>=', Carbon::parse($date)->startOfDay()))
             ->when($filters['to'] ?? null, fn ($q, $date) => $q->where('occurred_at', '<=', Carbon::parse($date)->endOfDay()));
     }
+
     public function allocations(): HasMany
     {
         return $this->hasMany(MovementLotAllocation::class, 'movement_id');

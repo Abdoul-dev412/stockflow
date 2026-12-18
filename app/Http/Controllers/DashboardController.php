@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CoverageLevel;
 use App\Enums\MovementStatus;
 use App\Enums\MovementType;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\StockMovement;
 use App\Models\StockLot;
+use App\Models\StockMovement;
 use App\Models\Supplier;
-use App\Enums\CoverageLevel;
 use App\Services\CoverageCalculator;
 use App\Services\DailyActionsBuilder;
 use Illuminate\Http\Request;
@@ -41,9 +41,9 @@ class DashboardController extends Controller
         $expiry = StockLot::expiryCounts();
 
         $criticalCoverage = $coverage->forActiveProducts()
-        ->filter(fn (array $row) => $row['coverage']->level === CoverageLevel::Critical)
-        ->count();
-        
+            ->filter(fn (array $row) => $row['coverage']->level === CoverageLevel::Critical)
+            ->count();
+
         return view('dashboard', [
             'days' => $days,
             'expiryDays' => StockLot::EXPIRY_WARNING_DAYS,

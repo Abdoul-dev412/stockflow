@@ -10,6 +10,7 @@ use App\Models\Supplier;
 use App\Models\SyncOperation;
 use App\Models\User;
 use App\Services\StockMovementService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -330,7 +331,7 @@ test('une opération invalide est rejetée, enregistrée, et son renvoi donne le
         ->assertJsonPath('results.0.initial_status', 'rejected');
 });
 
-test("un ajustement sans justification est rejeté", function () {
+test('un ajustement sans justification est rejeté', function () {
     [, $token] = syncDevice();
     $product = Product::factory()->create(['quantity' => 10]);
 
@@ -558,8 +559,8 @@ test('le curseur recule de quelques secondes pour ne rien manquer', function () 
 
     $response = $this->withToken($token)->getJson('/sync/changes')->assertOk();
 
-    $cursor = Illuminate\Support\Carbon::parse($response->json('cursor'));
-    $serverTime = Illuminate\Support\Carbon::parse($response->json('server_time'));
+    $cursor = Carbon::parse($response->json('cursor'));
+    $serverTime = Carbon::parse($response->json('server_time'));
 
     expect($serverTime->diffInSeconds($cursor, true))->toBeGreaterThanOrEqual(9)->toBeLessThanOrEqual(11);
 });

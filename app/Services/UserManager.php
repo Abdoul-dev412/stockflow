@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class UserManager
 {
-    public function __construct(private AuditLogger $audit)
-    {
-    }
+    public function __construct(private AuditLogger $audit) {}
 
     public function create(User $actor, string $name, string $email, Role $role, string $password): User
     {

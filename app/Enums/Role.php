@@ -7,7 +7,6 @@ enum Role: string
     case Admin = 'admin';
     case Manager = 'manager';
 
-
     public function label(): string
     {
         return match ($this) {
@@ -24,4 +23,3 @@ enum Role: string
         };
     }
 }
-?>

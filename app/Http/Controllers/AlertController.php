@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CoverageLevel;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\Supplier;
 use App\Models\StockLot;
-use App\Enums\CoverageLevel;
+use App\Models\Supplier;
 use App\Services\CoverageCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;

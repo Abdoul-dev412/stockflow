@@ -99,7 +99,7 @@ test('un gestionnaire ne peut ni valider ni refuser un inventaire, pas même le 
         ->and($product->fresh()->quantity)->toBe(10);
 });
 
-test("une action inconnue est refusée", function () {
+test('une action inconnue est refusée', function () {
     [$owner, $device, $product] = resolutionContext();
     $operation = resolutionOp($owner, $device, $product);
 

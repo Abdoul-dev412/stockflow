@@ -31,11 +31,11 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->index(['is_active', 'category_id']);
-    });
+        });
 
-    DB::statement('ALTER TABLE products ADD CONSTRAINT products_prices_check
+        DB::statement('ALTER TABLE products ADD CONSTRAINT products_prices_check
         CHECK (purchase_price >= 0 AND (sale_price IS NULL OR sale_price >= 0))');
-        }
+    }
 
     /**
      * Reverse the migrations.

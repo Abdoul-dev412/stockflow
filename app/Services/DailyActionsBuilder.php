@@ -4,23 +4,22 @@ namespace App\Services;
 
 use App\Enums\AnomalyStatus;
 use App\Enums\CoverageLevel;
+use App\Enums\MovementStatus;
 use App\Models\Anomaly;
 use App\Models\IntegrityCheck;
 use App\Models\StockLot;
+use App\Models\SyncOperation;
 use App\Models\User;
 use App\Support\DailyAction;
 use Illuminate\Support\Collection;
-use App\Enums\MovementStatus;
-use App\Models\SyncOperation;
 
 class DailyActionsBuilder
 {
     public const EXPIRING_SOON_DAYS = 7;
+
     private const MAX_ITEMS = 3;
 
-    public function __construct(private ReplenishmentAdvisor $advisor)
-    {
-    }
+    public function __construct(private ReplenishmentAdvisor $advisor) {}
 
     /**
      * Les actions à mener aujourd'hui, les plus graves d'abord.
@@ -229,7 +228,7 @@ class DailyActionsBuilder
 
         return new DailyAction(
             'sync_adjustments', 'warning', 'Inventaires hors ligne à valider', $count,
-            "Ces comptages ne sont jamais appliqués automatiquement : à confirmer ou à refuser.",
+            'Ces comptages ne sont jamais appliqués automatiquement : à confirmer ou à refuser.',
             route('sync-operations.index', ['status' => 'pending_validation']), 'Valider',
             $latest->map(fn (SyncOperation $operation) => [
                 'label' => sprintf(

@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Http\Requests\SupplierRequest;
 use App\Models\Supplier;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use App\Enums\AuditAction;
-use App\Services\AuditLogger;
 
 class SupplierController extends Controller
 {

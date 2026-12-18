@@ -1,9 +1,9 @@
 <?php
 
+use App\Enums\MovementReason;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
-use App\Enums\MovementReason;
 use App\Services\StockMovementService;
 
 function screenProduct(int $quantity, int $consumed = 60, array $attributes = []): Product

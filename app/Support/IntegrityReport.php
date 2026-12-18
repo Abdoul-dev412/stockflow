@@ -14,8 +14,7 @@ final class IntegrityReport
         public readonly array $scanned,
         public readonly array $issues,
         public readonly array $meta = [],
-    ) {
-    }
+    ) {}
 
     public function ok(): bool
     {

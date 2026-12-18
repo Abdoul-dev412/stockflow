@@ -2,14 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\MovementReason;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StockLot;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\StockMovementService;
-use App\Models\StockLot;
 use Illuminate\Database\Seeder;
-use App\Enums\MovementReason;
 
 class DemoCatalogSeeder extends Seeder
 {
@@ -99,7 +99,7 @@ class DemoCatalogSeeder extends Seeder
             ->update([
                 'expires_at' => today()->subDays(3)->toDateString(),
             ]);
-        
+
         // [sku => total vendu sur les 27 derniers jours]
         $consumption = ['ALI-002' => 90, 'ALI-003' => 60, 'MAT-001' => 30, 'MAT-002' => 20, 'EMB-001' => 3000, 'EMB-002' => 300];
         $saleDays = range(27, 3, -3);

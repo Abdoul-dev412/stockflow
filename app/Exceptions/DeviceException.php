@@ -4,6 +4,4 @@ namespace App\Exceptions;
 
 use DomainException;
 
-class DeviceException extends DomainException
-{
-}
+class DeviceException extends DomainException {}

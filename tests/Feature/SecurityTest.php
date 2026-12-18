@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\AuthenticateDevice;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Route;
 
 test('toutes les routes applicatives exigent une authentification', function () {
@@ -13,9 +15,9 @@ test('toutes les routes applicatives exigent une authentification', function () 
 
     $unprotected = $routes
         ->reject(fn ($route) => array_intersect(
-                ['auth', \App\Http\Middleware\AuthenticateDevice::class],
-                $route->gatherMiddleware(),
-            ) !== [])
+            ['auth', AuthenticateDevice::class],
+            $route->gatherMiddleware(),
+        ) !== [])
         ->map(fn ($route) => implode('|', $route->methods()).' '.$route->uri())
         ->values()
         ->all();
@@ -76,7 +78,7 @@ test("le HSTS n'est envoyé que sur une connexion sécurisée", function () {
 test("le seeder de démonstration refuse de s'exécuter en production", function () {
     $this->app->detectEnvironment(fn () => 'production');
 
-    app(Database\Seeders\DatabaseSeeder::class)->run();
+    app(DatabaseSeeder::class)->run();
 
     expect(User::count())->toBe(0);
 });

@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -31,9 +31,9 @@ return new class extends Migration
 
             $table->index(['product_id', 'occurred_at']);
             $table->index('occurred_at');
-    });
+        });
 
-    DB::statement('ALTER TABLE stock_movements ADD CONSTRAINT stock_movements_quantity_check
+        DB::statement('ALTER TABLE stock_movements ADD CONSTRAINT stock_movements_quantity_check
     CHECK (quantity > 0)');
     }
 

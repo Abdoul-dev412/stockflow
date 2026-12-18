@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\MovementReason;
 use App\Models\Product;
 use App\Models\StockLot;
 use App\Models\StockMovement;
@@ -198,7 +199,7 @@ test("l'historique affiche les lots touchés par un mouvement", function () {
 
     lotHttpService()->recordEntry($product, 5, $manager, lotNumber: 'LOT-A', expiresAt: now()->addDays(10));
     lotHttpService()->recordEntry($product, 5, $manager, lotNumber: 'LOT-B', expiresAt: now()->addDays(5));
-    lotHttpService()->recordExit($product, 8, $manager, App\Enums\MovementReason::Sale);
+    lotHttpService()->recordExit($product, 8, $manager, MovementReason::Sale);
 
     $this->actingAs($manager)->get(route('movements.index'))
         ->assertOk()
@@ -212,7 +213,7 @@ test("l'export de l'historique indique les lots touchés", function () {
     $product = Product::factory()->tracked(false)->create();
 
     lotHttpService()->recordEntry($product, 5, $admin, lotNumber: 'LOT-A', expiresAt: now()->addDays(10));
-    lotHttpService()->recordExit($product, 3, $admin, App\Enums\MovementReason::Sale);
+    lotHttpService()->recordExit($product, 3, $admin, MovementReason::Sale);
 
     $content = $this->actingAs($admin)->get(route('exports.movements'))->streamedContent();
     $lines = array_values(array_filter(preg_split('/\R/', preg_replace('/^\xEF\xBB\xBF/', '', $content))));

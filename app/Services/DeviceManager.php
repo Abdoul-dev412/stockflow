@@ -11,9 +11,7 @@ use Illuminate\Support\Str;
 
 class DeviceManager
 {
-    public function __construct(private AuditLogger $audit)
-    {
-    }
+    public function __construct(private AuditLogger $audit) {}
 
     /**
      * Enregistre un appareil et retourne le jeton EN CLAIR, qui ne sera plus jamais affichable.

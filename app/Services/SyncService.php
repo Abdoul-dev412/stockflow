@@ -34,9 +34,7 @@ class SyncService
         'comment', 'lot_number', 'expires_at', 'lot_id', 'occurred_at',
     ];
 
-    public function __construct(private StockMovementService $stock, private AuditLogger $audit)
-    {
-    }
+    public function __construct(private StockMovementService $stock, private AuditLogger $audit) {}
 
     /** @return array{code: string, message: string}|null */
     public function blocked(Device $device): ?array

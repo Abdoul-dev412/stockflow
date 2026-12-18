@@ -12,9 +12,7 @@ use Illuminate\Support\Str;
 
 class AuditLogger
 {
-    public function __construct(private AuditChain $chain)
-    {
-    }
+    public function __construct(private AuditChain $chain) {}
 
     /** @param Model|string $entity un modèle, ou un type libre (« export ») sans identifiant */
     public function record(?User $actor, AuditAction $action, Model|string $entity, array $details = []): AuditLog

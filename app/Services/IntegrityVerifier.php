@@ -12,9 +12,7 @@ class IntegrityVerifier
 {
     private const STORED_ISSUES = 200;
 
-    public function __construct(private AuditLogger $audit)
-    {
-    }
+    public function __construct(private AuditLogger $audit) {}
 
     /**
      * Contrôle la cohérence du stock. Tout s'exécute dans une transaction de lecture :

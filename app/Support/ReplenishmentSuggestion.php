@@ -12,8 +12,7 @@ final class ReplenishmentSuggestion
         public readonly int $quantity,
         public readonly string $basis,
         public readonly int $leadTimeDays,
-    ) {
-    }
+    ) {}
 
     public function basisLabel(): string
     {

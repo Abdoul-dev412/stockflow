@@ -19,7 +19,7 @@ class E2eSeeder extends Seeder
     public function run(): void
     {
         if (app()->isProduction()) {
-            throw new RuntimeException("E2eSeeder ne doit jamais être exécuté en production.");
+            throw new RuntimeException('E2eSeeder ne doit jamais être exécuté en production.');
         }
 
         $admin = User::factory()->admin()->create(['name' => 'Admin E2E', 'email' => 'admin@e2e.test']);

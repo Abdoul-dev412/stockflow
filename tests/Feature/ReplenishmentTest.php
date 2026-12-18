@@ -200,7 +200,7 @@ test('la préparation produit le message, les liens et une trace d\'audit sans r
         ])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('replenishment.index'))
-        ->assertSessionHas('prepared', function (array $prepared) use ($a, $b) {
+        ->assertSessionHas('prepared', function (array $prepared) use ($a) {
             return $prepared['supplier'] === 'Agro Plus'
                 && str_contains($prepared['message'], 'Bonjour Awa Traoré,')
                 && str_contains($prepared['message'], "- Aliment croissance ({$a->sku}) : 80 unité")

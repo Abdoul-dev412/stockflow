@@ -15,8 +15,7 @@ final class Coverage
         public readonly ?float $days = null,
         public readonly ?CarbonInterface $stockoutDate = null,
         public readonly ?string $note = null,
-    ) {
-    }
+    ) {}
 
     public static function undetermined(int $usableQuantity, int $historyDays, string $note): self
     {
