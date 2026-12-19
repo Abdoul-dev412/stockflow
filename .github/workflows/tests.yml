@@ -40,18 +40,23 @@ jobs:
       - name: Installer les dépendances PHP
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Style du code (Pint)
+        run: php vendor/bin/pint --test
+
+      # Bloquant : un avis de sécurité publié sur une dépendance rend la CI rouge.
+      # Un avis sans correctif disponible se met en liste d'ignorés dans composer.json (config.audit.ignore), avec sa raison.
       - name: Audit de sécurité des dépendances PHP
         run: composer audit --no-interaction
-        continue-on-error: true
 
       - name: Préparer l'environnement
         run: |
           cp .env.example .env
           php artisan key:generate
 
-      - name: Installer, tester (JavaScript) et compiler les ressources front
+      - name: Installer, auditer, tester (JavaScript) et compiler les ressources front
         run: |
           npm ci
+          npm audit --audit-level=moderate
           npm run test:js
           npm run build
 
