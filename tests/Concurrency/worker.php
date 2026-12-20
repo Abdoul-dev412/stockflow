@@ -1,24 +1,25 @@
 <?php
 
+use App\Enums\AuditAction;
 use App\Enums\MovementReason;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\StockMovementException;
+use App\Models\Device;
 use App\Models\Product;
 use App\Models\StockMovement;
-use App\Enums\AuditAction;
-use App\Services\AuditLogger;
-use App\Models\User;
-use App\Services\StockMovementService;
-use Illuminate\Support\Facades\DB;
-use App\Models\Device;
-use App\Services\SyncService;
 use App\Models\SyncOperation;
+use App\Models\User;
+use App\Services\AuditLogger;
+use App\Services\StockMovementService;
 use App\Services\SyncResolver;
+use App\Services\SyncService;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
 
 require __DIR__.'/../../vendor/autoload.php';
 
 $app = require __DIR__.'/../../bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 
 [, $action, $userId, $startAt, $a, $b] = $argv;
 
@@ -39,7 +40,7 @@ while (microtime(true) < (float) $startAt) {
 }
 
 try {
-        if ($action === 'sync') {
+    if ($action === 'sync') {
         // $a = « appareil|produit|uuid », $b = quantité : une sortie envoyée comme le ferait un appareil.
         [$deviceId, $productId, $uuid] = explode('|', $a);
 
@@ -59,7 +60,7 @@ try {
     $service = app(StockMovementService::class);
 
     if ($action === 'exit') {
-    $service->recordExit(Product::findOrFail((int) $a), (int) $b, $user, MovementReason::Sale);
+        $service->recordExit(Product::findOrFail((int) $a), (int) $b, $user, MovementReason::Sale);
     } elseif ($action === 'audit') {
         app(AuditLogger::class)->record($user, AuditAction::DataExported, 'export', ['export' => 'worker-'.$a]);
     } elseif ($action === 'resolve') {

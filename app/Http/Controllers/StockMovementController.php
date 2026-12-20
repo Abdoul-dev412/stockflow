@@ -6,26 +6,22 @@ use App\Enums\MovementReason;
 use App\Enums\MovementType;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\StockMovementException;
+use App\Http\Requests\MovementFilterRequest;
 use App\Http\Requests\StockMovementRequest;
+use App\Models\Device;
 use App\Models\Product;
+use App\Models\StockLot;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\StockMovementService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use App\Http\Requests\MovementFilterRequest;
-use App\Models\StockLot;
-use App\Models\Device;
 
 class StockMovementController extends Controller
 {
-    public function __construct(private StockMovementService $stock)
-    {
-    }
+    public function __construct(private StockMovementService $stock) {}
 
     public function index(MovementFilterRequest $request): View
     {
@@ -119,6 +115,7 @@ class StockMovementController extends Controller
             $movement->quantity_after,
         ));
     }
+
     private function resolveType(string $type): MovementType
     {
         $movementType = MovementType::tryFrom($type);

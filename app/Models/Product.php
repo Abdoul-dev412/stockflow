@@ -3,24 +3,26 @@
 namespace App\Models;
 
 use App\Enums\StockStatus;
+use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    /** @use HasFactory<\Database\Factories\ProductFactory> */
+    /** @use HasFactory<ProductFactory> */
     use HasFactory , SoftDeletes;
-     // `quantity` est volontairement absent : seul le service de mouvements
+
+    // `quantity` est volontairement absent : seul le service de mouvements
     // de stock (jour 6) pourra la modifier.
     protected $fillable = [
         'sku', 'barcode', 'name', 'description',
         'category_id', 'supplier_id', 'unit',
         'purchase_price', 'sale_price', 'minimum_stock',
-        'tracks_lots','is_perishable', 'target_cover_days', 'is_active',
+        'tracks_lots', 'is_perishable', 'target_cover_days', 'is_active',
     ];
 
     protected function casts(): array
@@ -73,16 +75,19 @@ class Product extends Model
     {
         return $query->where('quantity', 0);
     }
+
     public function scopeNormalStock(Builder $query): Builder
     {
         return $query->where('quantity', '>', 0)
             ->whereColumn('quantity', '>', 'minimum_stock');
     }
+
     // stock movements relationship
     public function movements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
     }
+
     /** Produits à surveiller : stock faible ou rupture (la quantité 0 est toujours <= au seuil). */
     public function scopeNeedsRestock(Builder $query): Builder
     {
@@ -134,6 +139,7 @@ class Product extends Model
             ->when($stock === 'low', fn ($q) => $q->lowStock())
             ->when($stock === 'out', fn ($q) => $q->outOfStock());
     }
+
     public function lots(): HasMany
     {
         return $this->hasMany(StockLot::class);

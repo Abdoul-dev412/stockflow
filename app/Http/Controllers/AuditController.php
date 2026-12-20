@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\AuditAction;
 use App\Models\AuditLog;
-use App\Models\User;
 use App\Models\IntegrityCheck;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -37,9 +37,9 @@ class AuditController extends Controller
             'actions' => AuditAction::cases(),
             'users' => User::orderBy('name')->get(['id', 'name']),
             'checks' => [
-            'stock' => IntegrityCheck::lastOf('stock'),
-            'audit' => IntegrityCheck::lastOf('audit'),
-        ],
+                'stock' => IntegrityCheck::lastOf('stock'),
+                'audit' => IntegrityCheck::lastOf('audit'),
+            ],
         ]);
     }
 }

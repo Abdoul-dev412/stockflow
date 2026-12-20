@@ -126,7 +126,7 @@ test('un produit supprimé logiquement reste contrôlé', function () {
     expect(stockChecks())->toBe(['quantity_mismatch']);
 });
 
-test("une rupture de la chaîne avant/après est détectée", function () {
+test('une rupture de la chaîne avant/après est détectée', function () {
     [, , $sale] = buildCoherentStock();
 
     DB::table('stock_movements')->where('id', $sale->id)->update(['quantity_before' => 51]);

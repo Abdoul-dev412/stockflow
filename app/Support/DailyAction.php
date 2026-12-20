@@ -14,8 +14,7 @@ final class DailyAction
         public readonly string $url,
         public readonly string $cta,
         public readonly array $items = [],
-    ) {
-    }
+    ) {}
 
     public function rank(): int
     {

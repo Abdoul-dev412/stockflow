@@ -12,9 +12,7 @@ use Illuminate\Support\Collection;
 
 class ReplenishmentAdvisor
 {
-    public function __construct(private CoverageCalculator $coverage)
-    {
-    }
+    public function __construct(private CoverageCalculator $coverage) {}
 
     /**
      * Les produits actifs à réapprovisionner, les plus urgents d'abord :

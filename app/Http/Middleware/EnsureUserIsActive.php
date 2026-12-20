@@ -4,8 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+
 class EnsureUserIsActive
 {
     /**
@@ -14,18 +15,18 @@ class EnsureUserIsActive
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
-        {
-            $user = $request->user();
+    {
+        $user = $request->user();
 
-            if ($user && ! $user->is_active) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+        if ($user && ! $user->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-                return redirect()->route('login')
-                    ->withErrors(['email' => 'Ce compte est désactivé.']);
-            }
-
-            return $next($request);
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Ce compte est désactivé.']);
         }
+
+        return $next($request);
+    }
 }

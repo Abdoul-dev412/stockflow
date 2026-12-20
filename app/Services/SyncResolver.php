@@ -18,12 +18,10 @@ class SyncResolver
         private SyncService $sync,
         private StockMovementService $stock,
         private AuditLogger $audit,
-    ) {
-    }
+    ) {}
 
     // ------------------------------------------------------------------ Conflits
 
-    
     public function rejectConflict(SyncOperation $operation, User $actor, string $comment): SyncOperation
     {
         return DB::transaction(function () use ($operation, $actor, $comment) {
@@ -38,7 +36,6 @@ class SyncResolver
             return $locked;
         }, 3);
     }
-
 
     /**
      * Applique la quantité demandée si le stock le permet maintenant, sinon tout le stock utilisable.
@@ -82,6 +79,7 @@ class SyncResolver
             return $locked;
         }, 3);
     }
+
     /**
      * Rejoue l'opération telle quelle, après qu'une entrée ou un ajustement a rétabli le stock.
      * Si le conflit persiste, l'opération reste en conflit et sa raison est mise à jour.

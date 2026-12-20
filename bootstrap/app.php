@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\AuthenticateDevice;
+use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\ForceJson;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,19 +17,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function () {
             Route::middleware([
-                \App\Http\Middleware\ForceJson::class,
+                ForceJson::class,
                 'throttle:sync',
-                \App\Http\Middleware\SecurityHeaders::class,
+                SecurityHeaders::class,
                 'api',
-                \App\Http\Middleware\AuthenticateDevice::class,
+                AuthenticateDevice::class,
             ])->prefix('sync')->name('sync.')->group(base_path('routes/sync.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', [
-            \App\Http\Middleware\EnsureUserIsActive::class,
-            \App\Http\Middleware\EnsurePasswordIsChanged::class,
-            \App\Http\Middleware\SecurityHeaders::class,
+            EnsureUserIsActive::class,
+            EnsurePasswordIsChanged::class,
+            SecurityHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

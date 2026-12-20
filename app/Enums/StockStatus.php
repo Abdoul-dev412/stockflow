@@ -16,6 +16,7 @@ enum StockStatus: string
             self::OutOfStock => 'Rupture',
         };
     }
+
     public function badgeClasses(): string
     {
         return match ($this) {

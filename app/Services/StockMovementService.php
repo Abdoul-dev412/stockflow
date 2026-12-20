@@ -23,9 +23,7 @@ class StockMovementService
 {
     public const MAX_STOCK = 2_000_000_000;
 
-    public function __construct(private AuditLogger $audit, private AnomalyDetector $anomalies)
-    {
-    }
+    public function __construct(private AuditLogger $audit, private AnomalyDetector $anomalies) {}
 
     private ?string $originUuid = null;
 
@@ -196,7 +194,7 @@ class StockMovementService
         );
     }
 
-        /**
+    /**
      * Retire d'un coup tous les lots expirés d'un produit : un seul mouvement de sortie
      * (motif « Péremption »), réparti sur chaque lot expiré.
      */
@@ -245,7 +243,7 @@ class StockMovementService
         );
 
         return $this->refreshProduct($product, $movement);
-}
+    }
 
     private function recordSimple(
         MovementType $type,
@@ -534,7 +532,7 @@ class StockMovementService
         bool $requireActiveProduct,
         Closure $plan,
     ): StockMovement {
-        $movement = DB::transaction(function () use ($productId, $user, $requireActiveProduct, $plan){
+        $movement = DB::transaction(function () use ($productId, $user, $requireActiveProduct, $plan) {
             // Verrou de ligne : toute autre transaction qui touche ce produit (et ses lots) attend ici.
             $locked = Product::query()->lockForUpdate()->find($productId);
 
@@ -570,20 +568,20 @@ class StockMovementService
                 'recorded_at' => now(),
             ]);
 
-                    $this->applyLotEffects($movement, $locked, $plan['lotEffects']);
-                    $this->auditSensitiveOperation($user, $locked, $movement);
-
-                    return $movement;
-                }, 3);
-
-                // Après validation de la transaction : la détection ne doit jamais faire échouer une opération déjà enregistrée.
-                try {
-                    $this->anomalies->evaluate($movement);
-                } catch (\Throwable $e) {
-                    report($e);
-                }
+            $this->applyLotEffects($movement, $locked, $plan['lotEffects']);
+            $this->auditSensitiveOperation($user, $locked, $movement);
 
             return $movement;
+        }, 3);
+
+        // Après validation de la transaction : la détection ne doit jamais faire échouer une opération déjà enregistrée.
+        try {
+            $this->anomalies->evaluate($movement);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $movement;
     }
 
     /** @return array{type: MovementType, reason: MovementReason, quantity: int, after: int, comment: ?string, occurredAt: ?CarbonInterface, corrects: ?int, lotEffects: array} */

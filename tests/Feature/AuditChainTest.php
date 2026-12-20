@@ -3,6 +3,7 @@
 use App\Enums\AuditAction;
 use App\Enums\Role;
 use App\Models\AuditLog;
+use App\Models\Category;
 use App\Models\IntegrityCheck;
 use App\Models\Product;
 use App\Models\User;
@@ -78,7 +79,7 @@ test('la chaîne reste valide après des opérations réelles', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->post(route('categories.store'), ['name' => 'Vaccins']);
-    $category = App\Models\Category::firstOrFail();
+    $category = Category::firstOrFail();
     $this->actingAs($admin)->put(route('categories.update', $category), ['name' => 'Vaccins et santé']);
     $this->actingAs($admin)->patch(route('categories.toggle', $category));
     $this->actingAs($admin)->get(route('exports.products'));
@@ -87,7 +88,7 @@ test('la chaîne reste valide après des opérations réelles', function () {
     expect(chainVerifier()->verifyAuditChain()->ok())->toBeTrue();
 });
 
-test("une écriture annulée ne laisse aucune trace dans la chaîne", function () {
+test('une écriture annulée ne laisse aucune trace dans la chaîne', function () {
     [, , $c] = recordThreeEntries();
     $admin = User::first();
 
@@ -168,7 +169,7 @@ test('des détails variés (énumération, date, accents, imbrication, booléens
 
 // ------------------------------------------------------------------ Détection des altérations
 
-test("une ligne modifiée est détectée, sans fausse alerte sur les suivantes", function () {
+test('une ligne modifiée est détectée, sans fausse alerte sur les suivantes', function () {
     [, $b] = recordThreeEntries();
 
     DB::table('audit_logs')->where('id', $b->id)->update(['action' => 'product.deactivated']);
@@ -297,7 +298,7 @@ test("l'ancre conservée hors de la base permet de détecter une chaîne entièr
     expect(issueChecks($report))->toBe(['anchor_mismatch']);
 });
 
-test("une ancre pointant une entrée supprimée est signalée", function () {
+test('une ancre pointant une entrée supprimée est signalée', function () {
     [, , $c] = recordThreeEntries();
     $anchor = "{$c->id}:{$c->hash}";
 

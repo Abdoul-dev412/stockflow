@@ -1,23 +1,22 @@
 <?php
 
-use App\Enums\MovementReason;
+use App\Enums\MovementStatus;
+use App\Models\AuditLog;
+use App\Models\Device;
 use App\Models\Product;
+use App\Models\StockLot;
 use App\Models\StockMovement;
+use App\Models\SyncOperation;
 use App\Models\User;
+use App\Services\IntegrityVerifier;
 use App\Services\StockMovementService;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
-use Symfony\Component\Process\Process;
-use App\Models\StockLot;
-use App\Models\AuditLog;
-use App\Services\IntegrityVerifier;
-use App\Models\Device;
-use App\Models\SyncOperation;
 use Illuminate\Support\Str;
-use App\Enums\MovementStatus;
-
+use Symfony\Component\Process\Process;
+use Tests\TestCase;
 
 // Ces tests écrivent réellement en base (pas de transaction) : ils vident la base de test.
-uses(Tests\TestCase::class, DatabaseTruncation::class);
+uses(TestCase::class, DatabaseTruncation::class);
 
 /**
  * Lance des processus PHP indépendants qui démarrent au même instant.

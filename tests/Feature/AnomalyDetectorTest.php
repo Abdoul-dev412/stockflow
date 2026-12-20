@@ -5,14 +5,15 @@ use App\Enums\AnomalyStatus;
 use App\Enums\MovementReason;
 use App\Enums\MovementStatus;
 use App\Enums\MovementType;
+use App\Exceptions\InsufficientStockException;
 use App\Models\Anomaly;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\AnomalyDetector;
 use App\Services\StockMovementService;
-use Illuminate\Support\Facades\DB;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 function anomalyDetector(): AnomalyDetector
@@ -128,7 +129,7 @@ test('les sorties de plus de trente jours ne comptent pas dans la référence', 
     expect(anomalyDetector()->evaluate($movement))->toBe(0);   // seulement 2 sorties dans la fenêtre
 });
 
-test("les retraits pour péremption ne sont ni jugés ni utilisés comme référence", function () {
+test('les retraits pour péremption ne sont ni jugés ni utilisés comme référence', function () {
     [$product, $user] = productWithExits([10, 10, 10, 10]);
     anomalyMovement($product, MovementType::Exit, 10, MovementReason::Expiry, now()->subDays(2), $user);
 
@@ -481,7 +482,7 @@ test('les opérations refusées ne déclenchent aucune détection', function () 
 
     expect(fn () => app(StockMovementService::class)
         ->recordExit($product, 50, User::factory()->create(), MovementReason::Sale))
-        ->toThrow(App\Exceptions\InsufficientStockException::class);
+        ->toThrow(InsufficientStockException::class);
 
     expect(Anomaly::count())->toBe(0);
 });
@@ -505,13 +506,13 @@ test("l'option --days élargit la fenêtre de rattrapage", function () {
     [$product, $user] = productWithExits([10, 10, 10, 10, 10]);
     $spike = anomalyMovement($product, MovementType::Exit, 100, MovementReason::Sale, now()->subDays(5), $user);
     DB::table('stock_movements')
-    ->where('id', $spike->id)
-    ->update(['recorded_at' => now()->subDays(5)]);
+        ->where('id', $spike->id)
+        ->update(['recorded_at' => now()->subDays(5)]);
 
     // Les sorties de référence ont aussi été enregistrées « maintenant » : on les date de la même façon.
     DB::table('stock_movements')
-    ->where('id', '<>', $spike->id)
-    ->update(['recorded_at' => now()->subDays(20)]);
+        ->where('id', '<>', $spike->id)
+        ->update(['recorded_at' => now()->subDays(20)]);
 
     $this->artisan('anomalies:detect')->expectsOutputToContain('0 nouvelle(s)')->assertExitCode(0);
     $this->artisan('anomalies:detect', ['--days' => 10])->expectsOutputToContain('1 nouvelle(s)')->assertExitCode(0);

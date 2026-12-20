@@ -16,9 +16,7 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function __construct(private UserManager $users)
-    {
-    }
+    public function __construct(private UserManager $users) {}
 
     public function index(Request $request): View
     {

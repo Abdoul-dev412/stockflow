@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Supplier;
+use App\Services\AuditLogger;
 use App\Services\CoverageCalculator;
+use App\Support\ProductFilters;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use App\Enums\AuditAction;
-use App\Services\AuditLogger;
-use App\Support\ProductFilters;
 
 class ProductController extends Controller
 {
@@ -47,6 +47,7 @@ class ProductController extends Controller
             'direction' => $direction,
         ]);
     }
+
     public function create(): View
     {
         Gate::authorize('create', Product::class);
@@ -66,7 +67,7 @@ class ProductController extends Controller
             ->with('status', 'Produit créé. Son stock initial est à 0.');
     }
 
-   public function show(Product $product, CoverageCalculator $coverage): View
+    public function show(Product $product, CoverageCalculator $coverage): View
     {
         Gate::authorize('view', $product);
 
@@ -90,6 +91,7 @@ class ProductController extends Controller
             'coverage' => $coverage->forProduct($product),
         ]);
     }
+
     public function edit(Product $product): View
     {
         Gate::authorize('update', $product);

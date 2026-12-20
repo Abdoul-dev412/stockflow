@@ -1,10 +1,9 @@
 <?php
 
+use App\Services\AuditChain;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use App\Services\AuditChain;
-
 
 return new class extends Migration
 {

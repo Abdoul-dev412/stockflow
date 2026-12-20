@@ -82,6 +82,7 @@ class DeviceController extends Controller
 
         return redirect()->route('devices.index')->with('device_token', $this->issued($device, $token));
     }
+
     public function revoke(Request $request, Device $device, DeviceManager $devices): RedirectResponse
     {
         Gate::authorize('revoke', $device);

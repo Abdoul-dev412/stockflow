@@ -14,9 +14,7 @@ use Illuminate\View\View;
 
 class MovementCorrectionController extends Controller
 {
-    public function __construct(private StockMovementService $stock)
-    {
-    }
+    public function __construct(private StockMovementService $stock) {}
 
     public function create(StockMovement $movement): View|RedirectResponse
     {

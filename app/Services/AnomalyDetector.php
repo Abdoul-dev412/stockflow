@@ -10,7 +10,6 @@ use App\Enums\MovementType;
 use App\Models\Anomaly;
 use App\Models\Product;
 use App\Models\StockMovement;
-use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -18,9 +17,8 @@ use Illuminate\Support\Collection;
 
 class AnomalyDetector
 {
-    public function __construct(private DormancyCalculator $dormancy)
-    {
-    }
+    public function __construct(private DormancyCalculator $dormancy) {}
+
     /** Motifs de sortie qui constituent une perte (R3). */
     private const LOSS_REASONS = [
         MovementReason::Loss, MovementReason::Breakage, MovementReason::Expiry, MovementReason::Theft,

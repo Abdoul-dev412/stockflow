@@ -21,7 +21,7 @@ class SupplierFactory extends Factory
             'name' => fake()->unique()->company(),
             'contact_name' => fake()->name(),
             'email' => fake()->safeEmail(),
-            'phone' => '+226' . fake()->numerify('7#######'),
+            'phone' => '+226'.fake()->numerify('7#######'),
             'lead_time_days' => fake()->numberBetween(1, 14),
             'is_active' => true,
         ];

@@ -226,7 +226,7 @@ test('un utilisateur désactivé ne peut pas enregistrer de correction', functio
     expect($product->fresh()->quantity)->toBe(5);
 });
 
-test("seul un mouvement appliqué peut être corrigé", function () {
+test('seul un mouvement appliqué peut être corrigé', function () {
     $user = User::factory()->create();
     $product = Product::factory()->create(['quantity' => 10]);
 

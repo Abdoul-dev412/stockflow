@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AuditAction;
 use App\Enums\Role;
 use App\Exceptions\UserManagementException;
 use App\Models\AuditLog;
@@ -21,7 +22,7 @@ function newUserPayload(array $overrides = []): array
 
 // ------------------------------------------------------------------ Accès
 
-test("seul un administrateur accède à la gestion des utilisateurs", function () {
+test('seul un administrateur accède à la gestion des utilisateurs', function () {
     $target = User::factory()->create();
 
     $this->get(route('users.index'))->assertRedirect(route('login'));
@@ -471,7 +472,7 @@ test('le journal ignore les attributs masqués du modèle', function () {
     $user->password = 'Un-Autre-Mdp-2026';
     $user->remember_token = 'nouveau-jeton';
 
-    app(AuditLogger::class)->updateWithAudit($user, $actor, App\Enums\AuditAction::UserUpdated);
+    app(AuditLogger::class)->updateWithAudit($user, $actor, AuditAction::UserUpdated);
 
     $changes = AuditLog::firstOrFail()->details['changes'];
 

@@ -1,23 +1,23 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\SupplierController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\StockMovementController;
-use App\Http\Controllers\MovementCorrectionController;
 use App\Http\Controllers\AlertController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\AuditController;
-use App\Http\Controllers\ExportController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\ExpiryController;
-use App\Http\Controllers\AnomalyController;
-use App\Http\Controllers\ReplenishmentController;
 use App\Http\Controllers\AnalysisController;
+use App\Http\Controllers\AnomalyController;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\ExpiryController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\MovementCorrectionController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReplenishmentController;
+use App\Http\Controllers\StockMovementController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SyncOperationController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -33,7 +33,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    
+
     // route de catergories
     Route::resource('categories', CategoryController::class)->except('destroy');
     Route::patch('categories/{category}/toggle', [CategoryController::class, 'toggle'])
@@ -42,12 +42,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // route de fournisseurs
     Route::resource('suppliers', SupplierController::class)->except('destroy');
     Route::patch('suppliers/{supplier}/toggle', [SupplierController::class, 'toggle'])
-    ->name('suppliers.toggle');
+        ->name('suppliers.toggle');
 
     // route de produits
     Route::resource('products', ProductController::class)->except('destroy');
     Route::patch('products/{product}/toggle', [ProductController::class, 'toggle'])
-    ->name('products.toggle');
+        ->name('products.toggle');
     //
     Route::get('movements', [StockMovementController::class, 'index'])->name('movements.index');
     Route::get('products/{product}/movements/{type}/create', [StockMovementController::class, 'create'])
@@ -86,7 +86,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('abc', [AnalysisController::class, 'abc'])->name('abc');
     });
 
-    
     Route::prefix('devices')->name('devices.')->group(function () {
         Route::get('/', [DeviceController::class, 'index'])->name('index');
         Route::post('/', [DeviceController::class, 'store'])
