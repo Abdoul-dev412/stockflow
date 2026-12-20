@@ -1,3 +1,20 @@
+@php
+    $user = Auth::user();
+
+    $canAudit = $user->can('viewAny', App\Models\AuditLog::class);
+    $canUsers = $user->can('viewAny', App\Models\User::class);
+    $canAnomalies = $user->can('viewAny', App\Models\Anomaly::class);
+    $canAnalysis = $user->can('view-analysis');
+
+    $stockActive = request()->routeIs('products.*', 'categories.*', 'suppliers.*', 'movements.*');
+    $watchActive = request()->routeIs('alerts.*', 'expiries.*', 'replenishment.*', 'anomalies.*');
+    $offlineActive = request()->routeIs('sync-operations.*', 'devices.*');
+    $adminActive = request()->routeIs('audit.*', 'users.*');
+
+    // Page courante dans un menu déroulant : légèrement mise en valeur.
+    $current = fn (string ...$patterns) => request()->routeIs(...$patterns) ? 'bg-gray-50 font-semibold text-gray-900' : '';
+@endphp
+
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,55 +30,47 @@
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
+                        Tableau de bord
                     </x-nav-link>
-                    <x-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">
-                     Produits
-                    </x-nav-link>
-                    <x-nav-link :href="route('movements.index')" :active="request()->routeIs('movements.*')">
-                     Mouvements
-                    </x-nav-link>
-                    <x-nav-link :href="route('alerts.index')" :active="request()->routeIs('alerts.*')">
-                     Alertes
-                    </x-nav-link>
-                    <x-nav-link :href="route('expiries.index')" :active="request()->routeIs('expiries.*')">
-                        Péremptions
-                    </x-nav-link>
-                    <x-nav-link :href="route('replenishment.index')" :active="request()->routeIs('replenishment.*')">
-                     Réapprovisionnement
-                    </x-nav-link>
-                    <x-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')">
-                        Appareils
-                    </x-nav-link>
-                    <x-nav-link :href="route('sync-operations.index')" :active="request()->routeIs('sync-operations.*')">
-                        Synchronisation
-                    </x-nav-link>
-                    @can('viewAny', App\Models\AuditLog::class)
-                    <x-nav-link :href="route('audit.index')" :active="request()->routeIs('audit.*')">
-                        Audit
-                    </x-nav-link>
-                    @endcan
-                    @can('viewAny', App\Models\Anomaly::class)
-                        <x-nav-link :href="route('anomalies.index')" :active="request()->routeIs('anomalies.*')">
-                            Anomalies
-                        </x-nav-link>
-                    @endcan
-                    @can('view-analysis')
+
+                    <x-nav-dropdown label="Stock" :active="$stockActive">
+                        <x-dropdown-link :href="route('products.index')" :class="$current('products.*')">Produits</x-dropdown-link>
+                        <x-dropdown-link :href="route('categories.index')" :class="$current('categories.*')">Catégories</x-dropdown-link>
+                        <x-dropdown-link :href="route('suppliers.index')" :class="$current('suppliers.*')">Fournisseurs</x-dropdown-link>
+                        <x-dropdown-link :href="route('movements.index')" :class="$current('movements.*')">Mouvements</x-dropdown-link>
+                    </x-nav-dropdown>
+
+                    <x-nav-dropdown label="Surveillance" :active="$watchActive">
+                        <x-dropdown-link :href="route('alerts.index')" :class="$current('alerts.*')">Alertes</x-dropdown-link>
+                        <x-dropdown-link :href="route('expiries.index')" :class="$current('expiries.*')">Péremptions</x-dropdown-link>
+                        <x-dropdown-link :href="route('replenishment.index')" :class="$current('replenishment.*')">Réapprovisionnement</x-dropdown-link>
+                        @if ($canAnomalies)
+                            <x-dropdown-link :href="route('anomalies.index')" :class="$current('anomalies.*')">Anomalies</x-dropdown-link>
+                        @endif
+                    </x-nav-dropdown>
+
+                    <x-nav-dropdown label="Hors ligne" :active="$offlineActive">
+                        <x-dropdown-link :href="route('offline.app')">Mode hors ligne</x-dropdown-link>
+                        <x-dropdown-link :href="route('sync-operations.index')" :class="$current('sync-operations.*')">Synchronisation</x-dropdown-link>
+                        <x-dropdown-link :href="route('devices.index')" :class="$current('devices.*')">Appareils</x-dropdown-link>
+                    </x-nav-dropdown>
+
+                    @if ($canAnalysis)
                         <x-nav-link :href="route('analysis.valuation')" :active="request()->routeIs('analysis.*')">
                             Analyse
                         </x-nav-link>
-                    @endcan
-                    @can('viewAny', App\Models\User::class)
-                        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
-                            Utilisateurs
-                        </x-nav-link>
-                    @endcan
-                    <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
-                     Catégories
-                    </x-nav-link>
-                    <x-nav-link :href="route('suppliers.index')" :active="request()->routeIs('suppliers.*')">
-                     Fournisseurs
-                    </x-nav-link>
+                    @endif
+
+                    @if ($canAudit || $canUsers)
+                        <x-nav-dropdown label="Administration" :active="$adminActive">
+                            @if ($canUsers)
+                                <x-dropdown-link :href="route('users.index')" :class="$current('users.*')">Utilisateurs</x-dropdown-link>
+                            @endif
+                            @if ($canAudit)
+                                <x-dropdown-link :href="route('audit.index')" :class="$current('audit.*')">Audit</x-dropdown-link>
+                            @endif
+                        </x-nav-dropdown>
+                    @endif
                 </div>
             </div>
 
@@ -70,7 +79,7 @@
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+                            <div>{{ $user->name }}</div>
 
                             <div class="ms-1">
                                 <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -82,11 +91,7 @@
 
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <x-dropdown-link :href="route('offline.app')">
-                            Mode hors ligne
+                            Profil
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -96,7 +101,7 @@
                             <x-dropdown-link :href="route('logout')"
                                     onclick="event.preventDefault();
                                                 this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                Se déconnecter
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -117,73 +122,62 @@
 
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
+        <div class="pt-2 pb-2 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">
-             Produits
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('movements.index')" :active="request()->routeIs('movements.*')">
-             Mouvements
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('alerts.index')" :active="request()->routeIs('alerts.*')">
-             Alertes
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('expiries.index')" :active="request()->routeIs('expiries.*')">
-                Péremptions
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('replenishment.index')" :active="request()->routeIs('replenishment.*')">
-                Réapprovisionnement
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')">
-                Appareils
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('sync-operations.index')" :active="request()->routeIs('sync-operations.*')">
-                Synchronisation
-            </x-responsive-nav-link>
-            @can('viewAny', App\Models\AuditLog::class)
-            <x-responsive-nav-link :href="route('audit.index')" :active="request()->routeIs('audit.*')">
-                Audit
-            </x-responsive-nav-link>
-            @endcan
-            @can('viewAny', App\Models\Anomaly::class)
-                <x-responsive-nav-link :href="route('anomalies.index')" :active="request()->routeIs('anomalies.*')">
-                    Anomalies
-                </x-responsive-nav-link>
-            @endcan
-            @can('view-analysis')
-                <x-responsive-nav-link :href="route('analysis.valuation')" :active="request()->routeIs('analysis.*')">
-                    Analyse
-                </x-responsive-nav-link>
-            @endcan
-            @can('viewAny', App\Models\User::class)
-                <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
-                    Utilisateurs
-                </x-responsive-nav-link>
-            @endcan
-            <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
-             Catégories
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('suppliers.index')" :active="request()->routeIs('suppliers.*')">
-             Fournisseurs
+                Tableau de bord
             </x-responsive-nav-link>
         </div>
+
+        <div class="border-t border-gray-200 pt-2 pb-2 space-y-1">
+            <div class="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Stock</div>
+            <x-responsive-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">Produits</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">Catégories</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('suppliers.index')" :active="request()->routeIs('suppliers.*')">Fournisseurs</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('movements.index')" :active="request()->routeIs('movements.*')">Mouvements</x-responsive-nav-link>
+        </div>
+
+        <div class="border-t border-gray-200 pt-2 pb-2 space-y-1">
+            <div class="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Surveillance</div>
+            <x-responsive-nav-link :href="route('alerts.index')" :active="request()->routeIs('alerts.*')">Alertes</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('expiries.index')" :active="request()->routeIs('expiries.*')">Péremptions</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('replenishment.index')" :active="request()->routeIs('replenishment.*')">Réapprovisionnement</x-responsive-nav-link>
+            @if ($canAnomalies)
+                <x-responsive-nav-link :href="route('anomalies.index')" :active="request()->routeIs('anomalies.*')">Anomalies</x-responsive-nav-link>
+            @endif
+        </div>
+
+        <div class="border-t border-gray-200 pt-2 pb-2 space-y-1">
+            <div class="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Hors ligne</div>
+            <x-responsive-nav-link :href="route('offline.app')">Mode hors ligne</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('sync-operations.index')" :active="request()->routeIs('sync-operations.*')">Synchronisation</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')">Appareils</x-responsive-nav-link>
+        </div>
+
+        @if ($canAnalysis || $canAudit || $canUsers)
+            <div class="border-t border-gray-200 pt-2 pb-2 space-y-1">
+                <div class="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Administration</div>
+                @if ($canAnalysis)
+                    <x-responsive-nav-link :href="route('analysis.valuation')" :active="request()->routeIs('analysis.*')">Analyse</x-responsive-nav-link>
+                @endif
+                @if ($canUsers)
+                    <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">Utilisateurs</x-responsive-nav-link>
+                @endif
+                @if ($canAudit)
+                    <x-responsive-nav-link :href="route('audit.index')" :active="request()->routeIs('audit.*')">Audit</x-responsive-nav-link>
+                @endif
+            </div>
+        @endif
 
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
             <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+                <div class="font-medium text-base text-gray-800">{{ $user->name }}</div>
+                <div class="font-medium text-sm text-gray-500">{{ $user->email }}</div>
             </div>
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('offline.app')">
-                    Mode hors ligne
+                    Profil
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
@@ -193,7 +187,7 @@
                     <x-responsive-nav-link :href="route('logout')"
                             onclick="event.preventDefault();
                                         this.closest('form').submit();">
-                        {{ __('Log Out') }}
+                        Se déconnecter
                     </x-responsive-nav-link>
                 </form>
             </div>
